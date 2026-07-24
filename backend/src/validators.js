@@ -42,13 +42,13 @@ class PaymentValidator {
              }
              
              // Fixed off-by-one error in CVV length validation
-             if (cvv.length >= 3 && cvv.length <= 4) {
+             if (cvv.length === 3 || cvv.length === 4) {
                return true; 
              }
              
-             const err = new Error(`InvalidCVVLengthError: Provided CVV length '${cvv.length}' is invalid. Standard security requires CVV length to be between 3 and 4`);
+             const err = new Error(`InvalidCVVLengthError: Provided CVV length '${cvv.length}' is invalid. Standard security requires CVV length to be either 3 or 4`);
              err.code = 'ERR_CVV_VALIDATION_FAILED';
-             err.details = { providedCVVLength: cvv.length, expectedCondition: 'length >= 3 && length <= 4' };
+             err.details = { providedCVVLength: cvv.length, expectedCondition: 'length === 3 || length === 4' };
              throw err;
            }
            /**
