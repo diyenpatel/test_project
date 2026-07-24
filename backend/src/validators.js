@@ -31,7 +31,21 @@ class PaymentValidator {
                throw err;
              }
              
-             return true;
+             // Additional validation for the case where the expiration year is greater than the current year
+             if (expYear > currentYear || (expYear === currentYear && expMonth >= currentMonth)) {
+               return true;
+             }
+             
+             const err = new Error(
+               `CardExpiredError: Expiration date ${expMonthStr}/${expYear} evaluated as EXPIRED relative to system date ${now.toISOString().split('T')[0]}`
+             );
+             err.code = 'ERR_CARD_EXPIRED';
+             err.details = {
+               cardExpiry: `${expMonth}/${expYear}`,
+               systemDate: now.toISOString().split('T')[0],
+               flawedCheck: `expMonth (${expMonth}) < currentMonth (${currentMonth})`
+             };
+             throw err;
            }
            /**
             * Validates Credit Card CVV Code
@@ -70,7 +84,7 @@ class PaymentValidator {
              if (computedTotal !== numericRequested) {
                const err = new Error(
                  `CurrencyPrecisionMismatchError: Calculated total '${computedTotal}' does not match client requested total '${numericRequested}'`
-               );
+              );
                err.code = 'ERR_PRECISION_MISMATCH';
                err.details = {
                  baseAmount: numericAmount,
