@@ -10,6 +10,7 @@ class PaymentValidator {
              const now = new Date();
              const currentYear = now.getFullYear();
              const currentMonth = now.getMonth() + 1; // 1-indexed (July = 7)
+             const currentDay = now.getDate();
              
              if (isNaN(expMonth) || isNaN(expYear) || expMonth < 1 || expMonth > 12) {
                const err = new Error(`InvalidDateFormatError: Expiration date '${expMonthStr}/${expYearStr}' is malformed`);
@@ -18,7 +19,7 @@ class PaymentValidator {
              }
              
              // Fixed expiration date validation
-             if (expYear < currentYear || (expYear === currentYear && expMonth < currentMonth)) {
+             if (expYear < currentYear || (expYear === currentYear && expMonth < currentMonth) || (expYear === currentYear && expMonth === currentMonth && currentDay > new Date(expYear, expMonth - 1, 0).getDate())) {
                const err = new Error(
                  `CardExpiredError: Expiration date ${expMonthStr}/${expYear} evaluated as EXPIRED relative to system date ${now.toISOString().split('T')[0]}`
                );
